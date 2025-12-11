@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLOv9 物件偵測 Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        .history-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            color: #a8b4ff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .history-link:hover {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 24px 32px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25);
+            border-color: rgba(102, 126, 234, 0.4);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin: 50px 0 30px;
+            color: #fff;
+        }
+
+        .gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .comparison-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 28px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .image-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .image-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .image-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-original {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        .badge-yolo {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .image-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .image-wrapper {
+            position: relative;
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            display: block;
+        }
+
+        .detection-info {
+            padding: 14px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .detection-tag {
+            padding: 6px 12px;
+            background: rgba(102, 126, 234, 0.3);
+            border: 1px solid rgba(102, 126, 234, 0.5);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #a8b4ff;
+        }
+
+        .performance-badge {
+            margin-left: auto;
+            padding: 6px 12px;
+            background: rgba(56, 239, 125, 0.2);
+            border: 1px solid rgba(56, 239, 125, 0.4);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #38ef7d;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Video styles */
+        .video-section {
+            margin-bottom: 40px;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            display: block;
+            border-radius: 0;
+        }
+
+        .video-controls-row {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 900px) {
+            .comparison-row {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .stats {
+                gap: 16px;
+            }
+        }
+
+        /* Zoom modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            cursor: zoom-out;
+        }
+
+        .modal img {
+            max-width: 95%;
+            max-height: 95%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 12px;
+        }
+
+        .image-wrapper img {
+            cursor: zoom-in;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🎯</div>
+                <h1>YOLOv9 物件偵測 Demo</h1>
+            </div>
+            <p class="subtitle">Apple M1 MPS 加速 · 即時物件偵測展示</p>
+            <a href="history.html" class="history-link">📚 YOLO 發展歷程 →</a>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value">YOLOv9-C</div>
+                <div class="stat-label">模型</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">25.3M</div>
+                <div class="stat-label">參數量</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">640ms</div>
+                <div class="stat-label">推論時間</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">80+</div>
+                <div class="stat-label">類別</div>
+            </div>
+        </div>
+
+        <!-- Video Section -->
+        <h2 class="section-title">🎬 影片偵測展示</h2>
+
+        <div class="video-section">
+            <div class="comparison-row">
+                <div class="image-card">
+                    <div class="image-header">
+                        <span class="badge badge-original">原始影片</span>
+                        <span class="image-title">街頭場景 (Pexels)</span>
+                    </div>
+                    <div class="video-wrapper">
+                        <video id="originalVideo" controls loop muted>
+                            <source src="videos/people_walking.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="image-header">
+                        <span class="badge badge-yolo">YOLOv9 偵測</span>
+                        <span class="image-title">即時物件偵測</span>
+                    </div>
+                    <div class="video-wrapper">
+                        <video id="yoloVideo" controls loop muted>
+                            <source src="video_output/people_walking_web.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="detection-info">
+                        <span class="detection-tag">👤 persons</span>
+                        <span class="detection-tag">🚗 cars</span>
+                        <span class="detection-tag">🚲 bicycles</span>
+                        <span class="detection-tag">🚚 trucks</span>
+                        <span class="performance-badge">⚡ 167ms/frame</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-controls-row">
+                <button class="btn btn-primary" onclick="playBoth()">▶️ 同步播放</button>
+                <button class="btn btn-secondary" onclick="pauseBoth()">⏸️ 暫停</button>
+                <button class="btn btn-secondary" onclick="resetBoth()">🔄 重置</button>
+            </div>
+        </div>
+
+        <h2 class="section-title">🔍 圖片偵測對比</h2>
+
+        <div class="gallery">
+            <!-- Row 1: Street Scene -->
+            <div class="comparison-row">
+                <div class="image-card">
+                    <div class="image-header">
+                        <span class="badge badge-original">原始圖片</span>
+                        <span class="image-title">街道場景</span>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="images/original/street.jpg" alt="Original street" onclick="openModal(this.src)">
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="image-header">
+                        <span class="badge badge-yolo">YOLOv9 偵測</span>
+                        <span class="image-title">偵測結果</span>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="images/detected2/street.jpg" alt="Detected street" onclick="openModal(this.src)">
+                    </div>
+                    <div class="detection-info">
+                        <span class="detection-tag">👤 4 persons</span>
+                        <span class="detection-tag">🚌 1 bus</span>
+                        <span class="performance-badge">⚡ 612ms</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Zidane -->
+            <div class="comparison-row">
+                <div class="image-card">
+                    <div class="image-header">
+                        <span class="badge badge-original">原始圖片</span>
+                        <span class="image-title">人物場景</span>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="images/original/zidane.jpg" alt="Original zidane" onclick="openModal(this.src)">
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="image-header">
+                        <span class="badge badge-yolo">YOLOv9 偵測</span>
+                        <span class="image-title">偵測結果</span>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="images/detected2/zidane.jpg" alt="Detected zidane" onclick="openModal(this.src)">
+                    </div>
+                    <div class="detection-info">
+                        <span class="detection-tag">👤 2 persons</span>
+                        <span class="detection-tag">👔 2 ties</span>
+                        <span class="performance-badge">⚡ 657ms</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 3: Horses -->
+            <div class="comparison-row">
+                <div class="image-card">
+                    <div class="image-header">
+                        <span class="badge badge-original">原始圖片</span>
+                        <span class="image-title">動物場景</span>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="images/original/horses.jpg" alt="Original horses" onclick="openModal(this.src)">
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="image-header">
+                        <span class="badge badge-yolo">YOLOv9 偵測</span>
+                        <span class="image-title">偵測結果</span>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="images/detected2/horses.jpg" alt="Detected horses" onclick="openModal(this.src)">
+                    </div>
+                    <div class="detection-info">
+                        <span class="detection-tag">🐴 5 horses</span>
+                        <span class="performance-badge">⚡ 650ms</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>
+                基於 <a href="https://github.com/WongKinYiu/yolov9" target="_blank">YOLOv9</a> ·
+                PyTorch 2.9.1 + Apple MPS ·
+                Python 3.11.6
+            </p>
+        </footer>
+    </div>
+
+    <!-- Zoom Modal -->
+    <div id="modal" class="modal" onclick="closeModal()">
+        <img id="modalImg" src="" alt="Zoomed image">
+    </div>
+
+    <script>
+        const originalVideo = document.getElementById('originalVideo');
+        const yoloVideo = document.getElementById('yoloVideo');
+
+        function playBoth() {
+            originalVideo.currentTime = 0;
+            yoloVideo.currentTime = 0;
+            originalVideo.play();
+            yoloVideo.play();
+        }
+
+        function pauseBoth() {
+            originalVideo.pause();
+            yoloVideo.pause();
+        }
+
+        function resetBoth() {
+            pauseBoth();
+            originalVideo.currentTime = 0;
+            yoloVideo.currentTime = 0;
+        }
+
+        // Sync videos
+        originalVideo.addEventListener('play', () => {
+            yoloVideo.currentTime = originalVideo.currentTime;
+            yoloVideo.play();
+        });
+        originalVideo.addEventListener('pause', () => yoloVideo.pause());
+        yoloVideo.addEventListener('play', () => {
+            originalVideo.currentTime = yoloVideo.currentTime;
+            originalVideo.play();
+        });
+        yoloVideo.addEventListener('pause', () => originalVideo.pause());
+
+        function openModal(src) {
+            document.getElementById('modal').style.display = 'block';
+            document.getElementById('modalImg').src = src;
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+
+</html>

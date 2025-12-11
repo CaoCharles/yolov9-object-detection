@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLO 發展歷程 | YOLOv9 Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #667eea;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea, #764ba2, #f093fb);
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 40px;
+            position: relative;
+            margin-bottom: 40px;
+            width: 50%;
+        }
+
+        .timeline-item:nth-child(even) {
+            align-self: flex-end;
+            justify-content: flex-start;
+            padding-left: 40px;
+            padding-right: 0;
+            margin-left: 50%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            border: 4px solid #1a1a2e;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -10px;
+            right: auto;
+        }
+
+        .timeline-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25);
+            border-color: rgba(102, 126, 234, 0.4);
+        }
+
+        .version-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .timeline-date {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .timeline-desc {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+        }
+
+        .timeline-author {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* YOLOv9 Section */
+        .highlight-section {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 24px;
+            padding: 40px;
+            margin: 60px 0;
+        }
+
+        .highlight-section h2 {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #a8b4ff;
+        }
+
+        .feature-desc {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            margin: 60px 0;
+        }
+
+        .comparison-section h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: rgba(102, 126, 234, 0.2);
+            font-weight: 600;
+            color: #a8b4ff;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .highlight-row {
+            background: rgba(102, 126, 234, 0.15);
+        }
+
+        .highlight-row:hover {
+            background: rgba(102, 126, 234, 0.25);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                width: 100%;
+                padding-left: 50px;
+                padding-right: 0;
+                margin-left: 0;
+            }
+
+            .timeline-item::after,
+            .timeline-item:nth-child(even)::after {
+                left: 10px;
+                right: auto;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .highlight-section {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-link">← 返回 Demo</a>
+            <h1>YOLO 發展歷程</h1>
+            <p class="subtitle">You Only Look Once - 即時物件偵測的革命性演進</p>
+        </header>
+
+        <!-- Timeline -->
+        <div class="timeline">
+            <!-- YOLOv1 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv1</span>
+                    <div class="timeline-date">📅 2016 年 6 月</div>
+                    <h3 class="timeline-title">開創即時物件偵測時代</h3>
+                    <p class="timeline-desc">
+                        首次將物件偵測作為單一迴歸問題處理，一次前向傳播即可預測邊界框和類別，達到 45 FPS 的即時速度。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 Joseph Redmon 等人</div>
+                </div>
+            </div>
+
+            <!-- YOLOv2 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv2 / YOLO9000</span>
+                    <div class="timeline-date">📅 2016 年 12 月</div>
+                    <h3 class="timeline-title">更好、更快、更強</h3>
+                    <p class="timeline-desc">
+                        引入 Batch Normalization、Anchor Boxes、Darknet-19 骨幹網路。可偵測超過 9000 種物件類別。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 Joseph Redmon, Ali Farhadi</div>
+                </div>
+            </div>
+
+            <!-- YOLOv3 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv3</span>
+                    <div class="timeline-date">📅 2018 年 4 月</div>
+                    <h3 class="timeline-title">多尺度預測</h3>
+                    <p class="timeline-desc">
+                        採用 Darknet-53 骨幹網路，引入 FPN 進行多尺度預測，大幅提升小物件偵測能力。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 Joseph Redmon, Ali Farhadi</div>
+                </div>
+            </div>
+
+            <!-- YOLOv4 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv4</span>
+                    <div class="timeline-date">📅 2020 年 4 月</div>
+                    <h3 class="timeline-title">Bag of Freebies & Specials</h3>
+                    <p class="timeline-desc">
+                        整合 CSPDarknet53、SPP、PANet 等技術。引入 Mosaic 資料增強、DropBlock、CIoU Loss 等創新。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 Alexey Bochkovskiy 等人</div>
+                </div>
+            </div>
+
+            <!-- YOLOv5 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv5</span>
+                    <div class="timeline-date">📅 2020 年 6 月</div>
+                    <h3 class="timeline-title">PyTorch 生態系</h3>
+                    <p class="timeline-desc">
+                        第一個基於 PyTorch 的 YOLO 實作，提供完整的訓練管線、自動學習錨框、多種模型尺寸 (n/s/m/l/x)。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 Ultralytics (Glenn Jocher)</div>
+                </div>
+            </div>
+
+            <!-- YOLOv6 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv6</span>
+                    <div class="timeline-date">📅 2022 年 6 月</div>
+                    <h3 class="timeline-title">工業級部署優化</h3>
+                    <p class="timeline-desc">
+                        美團開源，針對工業部署優化。採用 RepVGG 風格的骨幹網路，支援量化友好的設計。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 Meituan (美團)</div>
+                </div>
+            </div>
+
+            <!-- YOLOv7 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv7</span>
+                    <div class="timeline-date">📅 2022 年 7 月</div>
+                    <h3 class="timeline-title">可訓練的 Bag-of-Freebies</h3>
+                    <p class="timeline-desc">
+                        引入 E-ELAN 架構、模型縮放策略。在速度和精度上超越所有已知的物件偵測器。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 王建堯 (Chien-Yao Wang) 等人</div>
+                </div>
+            </div>
+
+            <!-- YOLOv8 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv8</span>
+                    <div class="timeline-date">📅 2023 年 1 月</div>
+                    <h3 class="timeline-title">統一框架</h3>
+                    <p class="timeline-desc">
+                        Ultralytics 推出的統一框架，支援偵測、分割、姿態估計、追蹤等多種任務。採用 Anchor-free 設計。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 Ultralytics</div>
+                </div>
+            </div>
+
+            <!-- YOLOv9 -->
+            <div class="timeline-item">
+                <div class="timeline-card"
+                    style="border-color: rgba(102, 126, 234, 0.5); box-shadow: 0 0 30px rgba(102, 126, 234, 0.3);">
+                    <span class="version-badge" style="background: linear-gradient(135deg, #f093fb, #f5576c);">YOLOv9
+                        ⭐</span>
+                    <div class="timeline-date">📅 2024 年 2 月</div>
+                    <h3 class="timeline-title">可程式化梯度資訊</h3>
+                    <p class="timeline-desc">
+                        引入革命性的 PGI (Programmable Gradient Information) 和 GELAN 架構，解決深度網路中的資訊瓶頸問題。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 王建堯 (Chien-Yao Wang) 等人</div>
+                </div>
+            </div>
+
+            <!-- YOLOv10 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv10</span>
+                    <div class="timeline-date">📅 2024 年 5 月</div>
+                    <h3 class="timeline-title">NMS-Free 設計</h3>
+                    <p class="timeline-desc">
+                        清華大學研究，採用 Consistent Dual Assignments 消除 NMS 後處理，實現真正的端到端偵測。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 清華大學</div>
+                </div>
+            </div>
+
+            <!-- YOLOv11 -->
+            <div class="timeline-item">
+                <div class="timeline-card">
+                    <span class="version-badge">YOLOv11</span>
+                    <div class="timeline-date">📅 2024 年 10 月</div>
+                    <h3 class="timeline-title">效率再提升</h3>
+                    <p class="timeline-desc">
+                        Ultralytics 最新版本，引入 C3k2 和 C2PSA 模組，在維持精度的同時減少 22% 參數量。
+                    </p>
+                    <div class="timeline-author">👨‍🔬 Ultralytics</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- YOLOv9 Highlight Section -->
+        <section class="highlight-section">
+            <h2>🚀 YOLOv9 核心創新</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3 class="feature-title">PGI (Programmable Gradient Information)</h3>
+                    <p class="feature-desc">
+                        可程式化梯度資訊機制，透過輔助可逆分支解決深度網路中資訊瓶頸問題，確保重要特徵在反向傳播時不會遺失。
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏗️</div>
+                    <h3 class="feature-title">GELAN 架構</h3>
+                    <p class="feature-desc">
+                        廣義高效層聚合網路 (Generalized ELAN)，結合 CSPNet 和 ELAN 的優點，支援任意計算區塊的梯度路徑規劃。
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">資訊瓶頸原理</h3>
+                    <p class="feature-desc">
+                        基於資訊瓶頸理論分析，透過數學證明說明深度網路中資訊損失的問題，並提出系統性解決方案。
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">高效能表現</h3>
+                    <p class="feature-desc">
+                        在 MS COCO 資料集上達到 55.6% AP，同時減少 49% 參數量和 43% 計算量，實現更好的精度-效率平衡。
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3 class="feature-title">可逆函數設計</h3>
+                    <p class="feature-desc">
+                        引入可逆分支確保完整的資訊轉換，訓練時使用輔助監督，推論時可移除額外分支保持效率。
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3 class="feature-title">輕量級友好</h3>
+                    <p class="feature-desc">
+                        PGI 機制對輕量級模型特別有效，小型模型能獲得更顯著的效能提升，適合邊緣裝置部署。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Table -->
+        <section class="comparison-section">
+            <h2>📈 YOLO 版本效能比較</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>版本</th>
+                            <th>發布時間</th>
+                            <th>骨幹網路</th>
+                            <th>AP (COCO)</th>
+                            <th>參數量</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>YOLOv1</td>
+                            <td>2016.06</td>
+                            <td>Darknet</td>
+                            <td>63.4 mAP</td>
+                            <td>~45M</td>
+                        </tr>
+                        <tr>
+                            <td>YOLOv2</td>
+                            <td>2016.12</td>
+                            <td>Darknet-19</td>
+                            <td>76.8 mAP</td>
+                            <td>~50M</td>
+                        </tr>
+                        <tr>
+                            <td>YOLOv3</td>
+                            <td>2018.04</td>
+                            <td>Darknet-53</td>
+                            <td>33.0 AP</td>
+                            <td>62M</td>
+                        </tr>
+                        <tr>
+                            <td>YOLOv4</td>
+                            <td>2020.04</td>
+                            <td>CSPDarknet53</td>
+                            <td>43.5 AP</td>
+                            <td>64M</td>
+                        </tr>
+                        <tr>
+                            <td>YOLOv5-L</td>
+                            <td>2020.06</td>
+                            <td>CSPDarknet</td>
+                            <td>49.0 AP</td>
+                            <td>46M</td>
+                        </tr>
+                        <tr>
+                            <td>YOLOv7</td>
+                            <td>2022.07</td>
+                            <td>E-ELAN</td>
+                            <td>51.4 AP</td>
+                            <td>37M</td>
+                        </tr>
+                        <tr>
+                            <td>YOLOv8-L</td>
+                            <td>2023.01</td>
+                            <td>CSPDarknet</td>
+                            <td>52.9 AP</td>
+                            <td>43M</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>YOLOv9-C</strong></td>
+                            <td><strong>2024.02</strong></td>
+                            <td><strong>GELAN</strong></td>
+                            <td><strong>53.0 AP</strong></td>
+                            <td><strong>25M</strong></td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>YOLOv9-E</strong></td>
+                            <td><strong>2024.02</strong></td>
+                            <td><strong>GELAN</strong></td>
+                            <td><strong>55.6 AP</strong></td>
+                            <td><strong>58M</strong></td>
+                        </tr>
+                        <tr>
+                            <td>YOLOv10-L</td>
+                            <td>2024.05</td>
+                            <td>CSPDarknet</td>
+                            <td>53.2 AP</td>
+                            <td>24M</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            <p>
+                資料來源：各版本官方論文與 GitHub 專案<br>
+                <a href="https://github.com/WongKinYiu/yolov9" target="_blank">YOLOv9 GitHub</a> ·
+                <a href="index.html">返回 Demo</a>
+            </p>
+        </footer>
+    </div>
+</body>
+
+</html>
